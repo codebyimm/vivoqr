@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: qr-vivo
+    runtime: python
+    plan: free
+    rootDir: web
+    buildCommand: python3 -m py_compile app.py
+    startCommand: python3 app.py
+    healthCheckPath: /health
+    envVars:
+      - key: PEY_API_KEY
+        sync: false
+      - key: PEY_WEBHOOK_SECRET
+        sync: false
+      - key: SELLER_TOKEN
+        sync: false
+      - key: PEY_TEST_MODE
+        value: "1"
+      - key: TEST_AMOUNT
+        value: "0.01"

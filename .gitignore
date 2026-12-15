@@ -1,0 +1,5 @@
+.webhook_secret.local
+__pycache__/
+*.pyc
+android/.gradle/
+android/app/build/
