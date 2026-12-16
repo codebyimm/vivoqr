@@ -156,16 +156,17 @@ def create_codi_charge(order):
         raise RuntimeError(f"pey {e.code}: {e.read().decode(errors='replace')[:300]}")
 
 
-PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+PAGE = r"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>QR Vivo — Cobrar y pagar con CoDi</title>
 <style>
 :root{--bg:#f5f6f7;--card:#fff;--ink:#17202a;--muted:#667085;--line:#d9dee5;--navy:#17365d;--teal:#147d73;--soft:#eef4f3;--warn:#fff7e6;--bad:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:20px 16px 48px}header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}
+main{max-width:620px;margin:auto;padding:20px 16px 96px}header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}
 .logo{font-size:24px;font-weight:800;letter-spacing:-.03em}.logo span{color:var(--teal)}.tag{color:var(--muted);font-size:14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:#e8ebee;padding:4px;border-radius:12px;margin-bottom:16px}
-.tabs button{border:0;background:transparent;padding:11px;border-radius:9px;font-weight:700;color:#475467;cursor:pointer}.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0001}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;background:#ffffffee;backdrop-filter:blur(10px);padding:5px;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #17202a22}
+.tabs button{border:0;background:transparent;padding:13px 8px;border-radius:11px;font-weight:800;color:#475467;cursor:pointer;font-size:16px}.tabs button.active{background:var(--navy);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}h1{font-size:28px;line-height:1.15;margin:0 0 8px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 8px}p{line-height:1.5}.muted{color:var(--muted)}.small{font-size:14px}
 label{display:block;font-weight:700;margin:16px 0 7px}input,select{width:100%;padding:13px 14px;border:1px solid #cbd2da;border-radius:11px;font-size:17px;background:#fff;color:var(--ink)}
 .amount-wrap{position:relative}.amount-wrap span{position:absolute;left:14px;top:13px;font-size:20px;color:var(--muted)}.amount-wrap input{padding-left:34px;font-size:26px;font-weight:800}
@@ -178,7 +179,7 @@ label{display:block;font-weight:700;margin:16px 0 7px}input,select{width:100%;pa
 .status{font-size:19px;font-weight:800;margin:12px}.paid{color:#067647}.pending{color:#8a5a00}.expired,.mismatch{color:var(--bad)}
 .details{text-align:left;border-top:1px solid var(--line);margin-top:16px;padding-top:10px}.details div{display:flex;justify-content:space-between;gap:18px;padding:7px 0;border-bottom:1px solid #eef0f2}.details span{color:var(--muted)}.details b{text-align:right;overflow-wrap:anywhere}
 .steps{padding-left:22px;line-height:1.65}.history-item{display:flex;justify-content:space-between;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin:9px 0;cursor:pointer}.history-item b{display:block}.hidden{display:none!important}.error{color:var(--bad);font-weight:700}
-@media(max-width:460px){.amount{font-size:40px}h1{font-size:25px}.card{padding:17px}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions .secondary{margin-top:10px}.toast{position:fixed;left:16px;right:16px;top:16px;z-index:50;background:#067647;color:#fff;border-radius:14px;padding:16px;font-weight:800;box-shadow:0 10px 30px #0003;text-align:center}.hero{background:linear-gradient(135deg,#17365d,#147d73);color:#fff;border-radius:20px;padding:20px;margin-bottom:14px}.hero h1{color:#fff}.hero p{color:#e6f0ee;margin:0}.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}.flow div{background:#ffffff1f;border-radius:12px;padding:10px;font-size:13px;line-height:1.35}@media(max-width:460px){.amount{font-size:40px}h1{font-size:25px}.card{padding:17px}}
 @media(prefers-reduced-motion:reduce){.code{animation:none}}
 </style></head><body><main>
 <header><div><div class="logo">QR <span>Vivo</span></div><div class="tag">Cobrar y pagar con CoDi, entre personas o negocios</div></div></header>
@@ -189,6 +190,7 @@ label{display:block;font-weight:700;margin:16px 0 7px}input,select{width:100%;pa
 </nav>
 
 <section id="view-sell">
+<div class="hero"><h1>Cobra en persona con CoDi</h1><p>Sin terminal y sin dar tu CLABE. Muestras el QR, el comprador paga desde su banco y aquí te llega la confirmación.</p><div class="flow"><div><b>1</b><br>Crea el cobro</div><div><b>2</b><br>Muestra el QR</div><div><b>3</b><br>Espera PAGADO</div></div></div>
 <div class="card" id="sell-form">
 <h1>Crea un cobro</h1>
 <p class="muted">Sirve para Marketplace, un servicio, un negocio o cualquier venta en persona. Tú muestras el QR y la otra persona lo paga desde su banco.</p>
@@ -215,8 +217,8 @@ label{display:block;font-weight:700;margin:16px 0 7px}input,select{width:100%;pa
 <section id="view-buy" class="hidden">
 <div class="card" id="buy-form">
 <h1>Pagar un cobro</h1>
-<p class="muted">En persona, escanea con tu app bancaria el QR que te muestre el vendedor. Si te compartió un enlace de QR Vivo, pégalo aquí para ver los datos y el estado.</p>
-<label for="buyer-link">Enlace del cobro</label>
+<p class="muted">Lo normal es en persona: escanea con tu app bancaria el QR que te muestre el vendedor. El enlace es opcional y solo sirve para verificar datos/estado si ya están hablando por WhatsApp u otro medio; no necesitas escribir dígitos.</p>
+<label for="buyer-link">Enlace del cobro <span class="muted">(opcional)</span></label>
 <input id="buyer-link" placeholder="https://…/pagar/1234567?token=…">
 <button class="primary" id="open-buyer">Ver datos del cobro</button>
 <div class="notice"><b>Antes de autorizar:</b> verifica monto, concepto y código de dos dígitos. No pagues un QR pegado, reenviado o distinto al que te muestra el vendedor en vivo.</div>
@@ -233,7 +235,7 @@ label{display:block;font-weight:700;margin:16px 0 7px}input,select{width:100%;pa
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toFixed(2)+' MXN';
-let category='Marketplace',poll=null,countdown=null,current=null;
+let category='Marketplace',poll=null,countdown=null,current=null,notifiedRef='';
 document.querySelectorAll('#categories .chip').forEach(b=>b.onclick=()=>{category=b.dataset.v;document.querySelectorAll('#categories .chip').forEach(x=>x.classList.toggle('active',x===b));});
 function show(name){
  ['sell','buy','history'].forEach(x=>{$('view-'+x).classList.toggle('hidden',x!==name);$('tab-'+x).classList.toggle('active',x===name);});
@@ -287,7 +289,7 @@ function renderSeller(o){
  <div class="status ${cls}">${esc(label)}</div>
  <p class="muted">${o.status==='paid'?'Ya puedes entregar el artículo o servicio.':'Muestra esta pantalla al comprador. Debe escanearla con su app bancaria y verificar el código '+esc(o.payment_code)+' en el concepto.'}</p>
  ${details(o,'seller')}
- ${buyerLink?`<button class="secondary" onclick="copyText('${buyerLink}')">Copiar enlace para el comprador</button>`:''}
+ ${buyerLink?`<div class="notice"><b>¿No están en persona?</b><br>Comparte este enlace por el medio donde ya hablan. Sirve para verificar el cobro; el pago se autoriza escaneando el QR CoDi.</div><div class="actions"><button class="secondary" onclick="shareCharge('${buyerLink}')">Compartir</button><button class="secondary" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Te comparto mi cobro QR Vivo: ${buyerLink}'),'_blank')">WhatsApp</button><button class="secondary" onclick="copyText('${buyerLink}')">Copiar enlace</button><button class="secondary" onclick="enableNotifications()">Activar aviso</button></div>`:''}
  <button class="secondary" onclick="newCharge()">Crear otro cobro</button>
  </section>`;
  startCountdown(o,'seller');
@@ -318,9 +320,27 @@ async function fetchCharge(ref,token){
 function pollCharge(ref,token,role){
  clearInterval(poll);if(!token)return;
  poll=setInterval(async()=>{try{const o=await fetchCharge(ref,token);
-  if(!current||o.status!==current.status){if(role==='seller')renderSeller(o);else renderBuyer(o);}
+  if(!current||o.status!==current.status){if(o.status==='paid'||o.status==='paid_late')notifyPaid(o);if(role==='seller')renderSeller(o);else renderBuyer(o);}
   if(['paid','paid_late','expired','payment_mismatch'].includes(o.status))clearInterval(poll);
  }catch(e){}},2000);
+}
+async function shareCharge(url){
+ const data={title:'Cobro QR Vivo',text:'Te comparto mi cobro QR Vivo para verificar monto y código:',url};
+ if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==='AbortError')return;}}
+ copyText(url);
+}
+async function enableNotifications(){
+ if(!('Notification' in window)){alert('Este navegador no soporta notificaciones. La pantalla igual avisará aquí.');return;}
+ const p=await Notification.requestPermission();
+ alert(p==='granted'?'Aviso activado: te notificaremos cuando caiga el pago.':'No se activó el aviso. La pantalla igual mostrará PAGADO.');
+}
+function notifyPaid(o){
+ if(notifiedRef===o.num_ref)return;notifiedRef=o.num_ref;
+ const t=document.createElement('div');t.className='toast';t.textContent='✓ Pago recibido · '+money(o.payment_amount)+' · Ref. '+o.num_ref;
+ document.body.appendChild(t);setTimeout(()=>t.remove(),7000);
+ if(navigator.vibrate)navigator.vibrate([180,80,180]);
+ try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.frequency.value=880;gain.gain.value=.08;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.35);}catch(e){}
+ if('Notification' in window&&Notification.permission==='granted')new Notification('QR Vivo: pago recibido',{body:money(o.payment_amount)+' · Referencia '+o.num_ref});
 }
 async function copyText(text){
  try{await navigator.clipboard.writeText(text);alert('Enlace copiado');}
@@ -379,6 +399,9 @@ class H(BaseHTTPRequestHandler):
         body = json.dumps(obj).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers(); self.wfile.write(body)
 
@@ -440,6 +463,13 @@ class H(BaseHTTPRequestHandler):
                              "seller_token": bool(SELLER_TOKEN)})
         else:
             self._json(404, {"error": "no existe"})
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.end_headers()
 
     def do_POST(self):
         try:
